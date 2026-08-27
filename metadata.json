@@ -1,0 +1,6 @@
+{
+  "name": "URL2TG — URL to Telegram Uploader",
+  "description": "Modern URL to Telegram file uploader and developer REST API platform with file detection, SSRF protection, streaming uploads, and Cloudflare Pages/Workers compatibility.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,24 @@
+name = "url2tg"
+compatibility_date = "2024-09-23"
+pages_build_output_dir = "dist"
+
+# Environment Variables Configuration
+[vars]
+API_VERSION = "v1"
+MAX_FILE_SIZE = "52428800"
+RATE_LIMIT = "30"
+API_RATE_LIMIT = "120"
+API_AUTH_ENABLED = "false"
+CORS_ORIGINS = "*"
+REQUEST_TIMEOUT = "60000"
+
+# Optional Cloudflare D1 Database Binding
+# [[d1_databases]]
+# binding = "DB"
+# database_name = "url2tg-db"
+# database_id = "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"
+
+# Cloudflare Secret Bindings (Configure with: npx wrangler secret put <NAME>)
+# - TELEGRAM_BOT_TOKEN
+# - TELEGRAM_CHAT_ID
+# - ADMIN_PASSWORD

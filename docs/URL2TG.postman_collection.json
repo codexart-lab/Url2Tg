@@ -1,0 +1,145 @@
+{
+  "info": {
+    "_postman_id": "8f3b218a-92a0-4d51-9e76-url2tg-collection",
+    "name": "URL2TG REST API Collection",
+    "description": "Postman API collection for URL2TG: Detect file metadata, upload URLs directly to Telegram chats/channels, check upload records, and query API health.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:3000",
+      "type": "string"
+    },
+    {
+      "key": "api_key",
+      "value": "sec_demo_key_12345",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health Check",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/health",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "health"]
+        },
+        "description": "Check if URL2TG service and Telegram bot integration is healthy."
+      },
+      "response": []
+    },
+    {
+      "name": "2. API Info",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/info",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "info"]
+        },
+        "description": "Get supported formats, file limits, and protocol capabilities."
+      },
+      "response": []
+    },
+    {
+      "name": "3. Detect File",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{api_key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://images.unsplash.com/photo-1707343843437-caacff5cfa74\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/detect",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "detect"]
+        },
+        "description": "Inspect remote file headers, detect filename, MIME type, Content-Disposition, and size."
+      },
+      "response": []
+    },
+    {
+      "name": "4. Upload URL to Telegram (Media)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{api_key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://images.unsplash.com/photo-1707343843437-caacff5cfa74\",\n  \"type\": \"media\",\n  \"caption\": \"Uploaded via URL2TG Postman Collection\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/upload",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "upload"]
+        },
+        "description": "Download and send remote URL directly to Telegram as media (photo/video/audio)."
+      },
+      "response": []
+    },
+    {
+      "name": "5. Upload URL to Telegram (Document)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{api_key}}"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"url\": \"https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf\",\n  \"type\": \"document\",\n  \"caption\": \"Official Guidelines PDF\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/upload",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "upload"]
+        },
+        "description": "Send file as Telegram raw document (sendDocument)."
+      },
+      "response": []
+    },
+    {
+      "name": "6. Get Upload Details",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/upload/upl_demo_101",
+          "host": ["{{base_url}}"],
+          "path": ["api", "v1", "upload", "upl_demo_101"]
+        },
+        "description": "Retrieve status, filename, size, and Telegram message ID of a previously submitted upload."
+      },
+      "response": []
+    }
+  ]
+}

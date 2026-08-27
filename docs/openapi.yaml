@@ -1,0 +1,328 @@
+openapi: 3.0.3
+info:
+  title: URL2TG REST API
+  description: >
+    Production-ready URL to Telegram uploader and file dispatcher REST API.
+    Designed with SSRF protection, streaming uploads, Content-Disposition extraction,
+    and native Cloudflare Pages / Workers serverless compatibility.
+  version: 1.0.0
+  contact:
+    name: URL2TG Developer Support
+    url: https://url2tg.app
+servers:
+  - url: /api/v1
+    description: URL2TG API v1 Root
+paths:
+  /detect:
+    post:
+      summary: Detect and inspect remote URL file metadata
+      description: Issues safe SSRF-guarded HEAD/Range probes to inspect filename, Content-Disposition, MIME type, size, and category.
+      operationId: detectUrl
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DetectRequest'
+      responses:
+        '200':
+          description: Remote file metadata detected successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DetectResponse'
+        '400':
+          description: Invalid URL format or SSRF target blocked
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '404':
+          description: Remote source file was not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /upload:
+    post:
+      summary: Upload file from URL directly to Telegram
+      description: Downloads file stream from remote URL and delivers it to Telegram Bot API (sendPhoto, sendVideo, sendAudio, or sendDocument).
+      operationId: uploadUrl
+      security:
+        - BearerAuth: []
+        - ApiKeyHeader: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UploadRequest'
+      responses:
+        '200':
+          description: File uploaded to Telegram successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadResponse'
+        '400':
+          description: Invalid URL or disallowed IP destination
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '413':
+          description: File exceeds maximum allowed size (50MB standard)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '429':
+          description: Rate limit exceeded
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '500':
+          description: Telegram API error or upstream network failure
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /upload/{id}:
+    get:
+      summary: Get status and details of an upload
+      operationId: getUploadStatus
+      parameters:
+        - name: id
+          in: path
+          required: true
+          description: The unique upload tracking ID (e.g. upl_123456)
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Upload status details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UploadRecord'
+        '404':
+          description: Upload ID not found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+
+  /health:
+    get:
+      summary: API health and connectivity check
+      operationId: checkHealth
+      responses:
+        '200':
+          description: Service operational
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HealthResponse'
+
+  /info:
+    get:
+      summary: Public API capabilities, versions, and limits
+      operationId: getApiInfo
+      responses:
+        '200':
+          description: API capabilities information
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApiInfoResponse'
+
+components:
+  securitySchemes:
+    BearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: API Key
+      description: Supply your API key in the Authorization header.
+    ApiKeyHeader:
+      type: apiKey
+      in: header
+      name: X-API-Key
+      description: Supply your API key in the X-API-Key header.
+
+  schemas:
+    DetectRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          format: uri
+          example: https://example.com/sample_video.mp4
+
+    DetectResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            filename:
+              type: string
+              example: sample_video.mp4
+            extension:
+              type: string
+              example: mp4
+            mimeType:
+              type: string
+              example: video/mp4
+            size:
+              type: integer
+              example: 12582912
+            formattedSize:
+              type: string
+              example: 12.0 MB
+            category:
+              type: string
+              enum: [image, video, audio, document, archive, other]
+              example: video
+            sourceDomain:
+              type: string
+              example: example.com
+
+    UploadRequest:
+      type: object
+      required:
+        - url
+      properties:
+        url:
+          type: string
+          format: uri
+          example: https://example.com/sample_video.mp4
+        type:
+          type: string
+          enum: [media, document]
+          default: media
+          example: media
+        caption:
+          type: string
+          maxLength: 1024
+          example: Uploaded via URL2TG API
+
+    UploadResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: true
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              example: upl_123456
+            filename:
+              type: string
+              example: sample_video.mp4
+            size:
+              type: integer
+              example: 12582912
+            mime_type:
+              type: string
+              example: video/mp4
+            upload_type:
+              type: string
+              enum: [media, document]
+              example: media
+            status:
+              type: string
+              example: completed
+            telegram_message_id:
+              type: integer
+              example: 984512
+            telegram_method:
+              type: string
+              example: sendVideo
+
+    UploadRecord:
+      type: object
+      properties:
+        id:
+          type: string
+        url:
+          type: string
+        filename:
+          type: string
+        size:
+          type: integer
+        mime_type:
+          type: string
+        upload_type:
+          type: string
+        status:
+          type: string
+        telegram_message_id:
+          type: integer
+
+    HealthResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            status:
+              type: string
+              example: ok
+            version:
+              type: string
+              example: 1.0.0
+            telegram:
+              type: string
+              example: configured
+
+    ApiInfoResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        data:
+          type: object
+          properties:
+            name:
+              type: string
+              example: URL2TG API
+            version:
+              type: string
+              example: 1.0.0
+            max_file_size:
+              type: integer
+              example: 52428800
+
+    ErrorResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+          example: false
+        error:
+          type: object
+          properties:
+            code:
+              type: string
+              example: SSRF_BLOCKED
+            message:
+              type: string
+              example: The requested destination is not allowed.
